@@ -1,0 +1,25 @@
+info:
+  name: L-05 - DELETE usuário 02
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{base_url}}/Account/v1/User/{{userId}}"
+  auth:
+    type: bearer
+    token: "{{token_02}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test(`Usuário 02 excluído (204) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

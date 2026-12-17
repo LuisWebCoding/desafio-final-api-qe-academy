@@ -1,0 +1,31 @@
+name: Produção — leitura
+variables:
+  - name: base_url
+    value: https://qe-bookstore-api-academy.abacusai.app
+  - name: userName_01
+    value: ""
+  - name: userName_02
+    value: ""
+  - name: userName_A
+    value: ""
+  - name: userName_B
+    value: ""
+  - name: userId
+    value: ""
+  - name: userId_01
+    value: ""
+  - name: userId_A
+    value: ""
+  - name: userId_B
+    value: ""
+  - secret: true
+    name: password
+  - secret: true
+    name: token
+    description: ""
+  - secret: true
+    name: token_A
+    description: ""
+  - secret: true
+    name: token_B
+    description: ""

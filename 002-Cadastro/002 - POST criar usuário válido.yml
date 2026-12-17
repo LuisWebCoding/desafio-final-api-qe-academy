@@ -1,0 +1,42 @@
+info:
+  name: 002 - POST criar usuário válido
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/User"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_01}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setEnvVar("userName_01", `luis_augusto_${Date.now()}_01`);
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 201) {
+          bru.setEnvVar("userId", res.getBody().userID);
+          bru.setEnvVar("userId_01", res.getBody().userID);
+        }
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        test("Status 201", () => expect(res.getStatus()).to.equal(201));
+        test("userID em formato UUID", () => expect(body.userID).to.match(UUID));
+        test("username igual ao enviado", () =>
+          expect(body.username).to.equal(bru.getEnvVar("userName_01")));
+        test("books é lista vazia", () => expect(body.books).to.be.an("array").that.is.empty);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

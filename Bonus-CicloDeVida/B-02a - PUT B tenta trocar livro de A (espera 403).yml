@@ -1,0 +1,35 @@
+info:
+  name: B-02a - PUT B tenta trocar livro de A (espera 403)
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{base_url}}/BookStore/v1/Books/9781449325862"
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{userId_A}}",
+        "isbn": "9781491904244"
+      }
+  auth:
+    type: bearer
+    token: "{{token_B}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const body = res.getBody() || {};
+        test(`PUT de outro titular bloqueado (403) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(403));
+        test(`code: ${body.code} | message: ${body.message}`, () =>
+          expect(body).to.have.property("message"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,7 @@
+info:
+  name: 007-SenhaFraca
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit

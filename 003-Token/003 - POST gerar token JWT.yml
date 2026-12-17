@@ -1,0 +1,42 @@
+info:
+  name: 003 - POST gerar token JWT
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_01}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getBody().status === "Success") {
+          bru.setEnvVar("token", res.getBody().token);
+        }
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("token não nulo", () => expect(body.token).to.be.a("string").and.not.empty);
+        test("status = Success", () => expect(body.status).to.equal("Success"));
+        test("expires é data futura ISO 8601", () => {
+          expect(body.expires).to.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+          expect(new Date(body.expires).getTime()).to.be.above(Date.now());
+        });
+        test("result com mensagem de sucesso", () =>
+          expect(body.result).to.be.a("string").and.not.empty);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

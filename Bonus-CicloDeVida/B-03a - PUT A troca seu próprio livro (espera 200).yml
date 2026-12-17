@@ -1,0 +1,36 @@
+info:
+  name: B-03a - PUT A troca seu próprio livro (espera 200)
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{base_url}}/BookStore/v1/Books/9781449325862"
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{userId_A}}",
+        "isbn": "9781491904244"
+      }
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const isbns = (res.getBody().books || []).map(b => b.isbn);
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("9781491904244 entrou e 9781449325862 saiu", () => {
+          expect(isbns).to.include("9781491904244");
+          expect(isbns).to.not.include("9781449325862");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

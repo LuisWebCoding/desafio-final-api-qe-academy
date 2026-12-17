@@ -1,0 +1,41 @@
+info:
+  name: 007-02 - POST senha senha123 (espera 400)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/User"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{fraco}}",
+        "password": "senha123"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Senha viola: especial e maiúscula
+        bru.setVar("fraco", `aluno_fraco_02_${Date.now()}`);
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 201) {
+          console.log("ATENÇÃO: conta criada com senha fraca:", res.getBody().userID);
+        }
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        test("Status 400", () => expect(res.getStatus()).to.equal(400));
+        test(`code: ${body.code}`, () => expect(body).to.have.property("code"));
+        test(`message: ${body.message}`, () =>
+          expect(body.message).to.be.a("string").and.not.empty);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

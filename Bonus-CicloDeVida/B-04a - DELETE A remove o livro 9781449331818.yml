@@ -1,0 +1,32 @@
+info:
+  name: B-04a - DELETE A remove o livro 9781449331818
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{base_url}}/BookStore/v1/Book"
+  body:
+    type: json
+    data: |-
+      {
+        "isbn": "9781449331818",
+        "userId": "{{userId_A}}"
+      }
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test(`Livro removido (204) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

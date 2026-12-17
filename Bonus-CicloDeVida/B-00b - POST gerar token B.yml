@@ -1,0 +1,32 @@
+info:
+  name: B-00b - POST gerar token B
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_B}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getBody().status === "Success") {
+          bru.setEnvVar("token_B", res.getBody().token);
+        }
+    - type: tests
+      code: test("Token B gerado", () => expect(res.getBody().status).to.equal("Success"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

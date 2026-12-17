@@ -1,0 +1,30 @@
+info:
+  name: 008-06 - ATAQUE GET perfil de B com token_A (espera 403)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId_B}}"
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        test(`Acesso a outro titular bloqueado (403) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(403));
+        test(`code: ${body.code} | message: ${body.message}`, () =>
+          expect(body).to.have.property("message"));
+        test("Nenhum dado de B vazou", () =>
+          expect(body).to.not.have.any.keys("userId", "username", "books"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

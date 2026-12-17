@@ -1,0 +1,33 @@
+info:
+  name: 009-01 - PREP POST renovar token usuário 02
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_02}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getBody().status === "Success") {
+          bru.setEnvVar("token", res.getBody().token);
+        }
+    - type: tests
+      code: |-
+        test("Token renovado (200 Success)", () => expect(res.getBody().status).to.equal("Success"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

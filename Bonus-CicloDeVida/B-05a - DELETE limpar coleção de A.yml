@@ -1,0 +1,29 @@
+info:
+  name: B-05a - DELETE limpar coleção de A
+  type: http
+  seq: 11
+
+http:
+  method: DELETE
+  url: "{{base_url}}/BookStore/v1/Books?UserId={{userId_A}}"
+  params:
+    - name: UserId
+      value: "{{userId_A}}"
+      type: query
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test(`Coleção limpa (204) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

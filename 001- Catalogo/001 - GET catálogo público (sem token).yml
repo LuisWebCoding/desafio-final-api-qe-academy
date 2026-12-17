@@ -1,0 +1,32 @@
+info:
+  name: 001 - GET catálogo público (sem token)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/BookStore/v1/Books"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        // Tests
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("Tem a chave books com ao menos 1 item", () => {
+          expect(res.getBody()).to.have.property("books");
+          expect(res.getBody().books).to.be.an("array").that.is.not.empty;
+        });
+        test("Todo livro tem isbn, title e author", () => {
+          res.getBody().books.forEach(b =>
+            expect(b).to.include.all.keys("isbn", "title", "author"));
+        });
+        test(`Quantidade de livros: ${res.getBody().books.length}`, () =>
+          expect(res.getBody().books.length).to.be.above(0));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

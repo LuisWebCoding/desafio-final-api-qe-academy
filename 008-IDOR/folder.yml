@@ -1,0 +1,7 @@
+info:
+  name: 008-IDOR
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit

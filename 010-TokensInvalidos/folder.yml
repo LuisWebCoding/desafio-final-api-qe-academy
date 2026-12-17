@@ -1,0 +1,7 @@
+info:
+  name: 010-TokensInvalidos
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit

@@ -1,0 +1,33 @@
+info:
+  name: L-04 - POST gerar token usuário 02
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_02}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getBody().status === "Success") {
+          bru.setVar("token_02", res.getBody().token);
+        }
+    - type: tests
+      code: |-
+        test("Token do usuário 02 gerado", () => expect(res.getBody().status).to.equal("Success"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

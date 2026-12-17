@@ -1,0 +1,25 @@
+info:
+  name: B-05b - GET perfil A confirma coleção vazia
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId_A}}"
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("Coleção vazia", () => expect(res.getBody().books).to.be.an("array").that.is.empty);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

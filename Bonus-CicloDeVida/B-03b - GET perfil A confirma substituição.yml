@@ -1,0 +1,26 @@
+info:
+  name: B-03b - GET perfil A confirma substituição
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId_A}}"
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const isbns = res.getBody().books.map(b => b.isbn);
+        test("Coleção de A após a troca", () =>
+          expect(isbns).to.have.members(["9781491904244", "9781449331818"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

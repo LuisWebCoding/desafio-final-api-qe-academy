@@ -1,0 +1,30 @@
+info:
+  name: 003b - POST gerar token com senha errada
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+      "userName": "{{userName_01}}",
+      "password": "SenhaErrada@1"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status 200 mesmo com credencial errada", () => expect(res.getStatus()).to.equal(200));
+        test("status = Failed", () => expect(res.getBody().status).to.equal("Failed"));
+        test("token nulo", () => expect(res.getBody().token).to.be.null);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

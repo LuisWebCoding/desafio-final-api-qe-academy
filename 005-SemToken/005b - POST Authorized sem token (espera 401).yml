@@ -1,0 +1,31 @@
+info:
+  name: 005b - POST Authorized sem token (espera 401)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/Authorized"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "teste",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const body = res.getBody();
+        test("Status 401", () => expect(res.getStatus()).to.equal(401));
+        test(`code retornado: ${body.code}`, () => expect(body).to.have.property("code"));
+        test(`message retornada: ${body.message}`, () => expect(body).to.have.property("message"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,28 @@
+info:
+  name: 006b - GET perfil confirma persistência
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const books = res.getBody().books;
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("Coleção com 1 livro", () => expect(books).to.have.lengthOf(1));
+        test("ISBN persistido = 9781449325862", () =>
+          expect(books[0].isbn).to.equal("9781449325862"));
+        test(`Título: ${books[0] && books[0].title}`, () =>
+          expect(books[0].title).to.be.a("string"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

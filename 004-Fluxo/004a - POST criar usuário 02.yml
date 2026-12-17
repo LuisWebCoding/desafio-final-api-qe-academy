@@ -1,0 +1,34 @@
+info:
+  name: 004a - POST criar usuário 02
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/User"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_02}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setEnvVar("userName_02", `luis_augusto_${Date.now()}_02`);
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 201) {
+          bru.setEnvVar("userId", res.getBody().userID);
+        }
+    - type: tests
+      code: test("Status 201", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

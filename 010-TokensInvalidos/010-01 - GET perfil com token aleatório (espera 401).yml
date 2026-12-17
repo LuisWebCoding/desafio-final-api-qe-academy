@@ -1,0 +1,38 @@
+info:
+  name: 010-01 - GET perfil com token aleatório (espera 401)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId}}"
+  headers:
+    - name: Authorization
+      value: "Bearer token_completamente_invalido"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        // Caso: token aleatório sem estrutura
+        const body = res.getBody() || {};
+        const h = res.getHeaders();
+        test(`Status 401 - recebido ${res.getStatus()}`, () => expect(res.getStatus()).to.equal(401));
+        test(`Indicação de não autorizado - code: ${body.code} | message: ${body.message}`, () =>
+          expect(body).to.have.property("message"));
+        test("Não retorna dados do usuário", () =>
+          expect(body).to.not.have.any.keys("userId", "username", "books"));
+        test("Sem stack trace ou detalhe interno", () =>
+          expect(JSON.stringify(body)).to.not.match(/stack|exception|\s+at\s+\S+\(/i));
+        test(`Header Server: ${h["server"] || "(ausente)"} | X-Powered-By: ${h["x-powered-by"] || "(ausente)"}`, () => {
+          expect(h).to.not.have.property("x-powered-by");
+          if (h["server"]) expect(String(h["server"])).to.not.match(/\d+\.\d+/);
+        });
+        test(`Headers recebidos: ${Object.keys(h).join(", ")}`, () => expect(Object.keys(h).length).to.be.above(0));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

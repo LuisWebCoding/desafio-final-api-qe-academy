@@ -1,0 +1,7 @@
+info:
+  name: 006-Colecao
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

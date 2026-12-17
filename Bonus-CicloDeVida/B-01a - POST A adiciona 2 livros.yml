@@ -1,0 +1,33 @@
+info:
+  name: B-01a - POST A adiciona 2 livros
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/BookStore/v1/Books"
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{userId_A}}",
+        "collectionOfIsbns": [
+          { "isbn": "9781449325862" },
+          { "isbn": "9781449331818" }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status 201", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

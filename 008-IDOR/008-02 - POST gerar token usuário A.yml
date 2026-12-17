@@ -1,0 +1,36 @@
+info:
+  name: 008-02 - POST gerar token usuário A
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/Account/v1/GenerateToken"
+  body:
+    type: json
+    data: |-
+      {
+        "userName": "{{userName_A}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getBody().status === "Success") {
+          bru.setEnvVar("token_A", res.getBody().token);
+        }
+    - type: tests
+      code: |-
+        test("Status 200 e Success", () => {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().status).to.equal("Success");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

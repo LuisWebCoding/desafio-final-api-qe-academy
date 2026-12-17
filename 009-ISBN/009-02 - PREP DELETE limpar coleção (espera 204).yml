@@ -1,0 +1,22 @@
+info:
+  name: 009-02 - PREP DELETE limpar coleção (espera 204)
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: "{{base_url}}/BookStore/v1/Books?UserId={{userId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Coleção limpa (204)", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

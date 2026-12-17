@@ -1,0 +1,41 @@
+info:
+  name: 009-07 - POST adicionar ISBN formato inválido ISBN-INVALIDO-XYZ
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url}}/BookStore/v1/Books"
+  auth: inherit
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{userId}}",
+        "collectionOfIsbns": [
+          { "isbn": "ISBN-INVALIDO-XYZ" }
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const body = res.getBody() || {};
+        test(`Erro de cliente 4xx (não 500) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.be.within(400, 499));
+        test(`Status 400 conforme contrato - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(400));
+        test(`code: ${body.code} | message: ${body.message}`, () => {
+          expect(body).to.have.property("code");
+          expect(body).to.have.property("message");
+        });
+        test("Sem stack trace ou detalhe interno", () =>
+          expect(JSON.stringify(body)).to.not.match(/stack|exception|\s+at\s+\S+\(/i));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

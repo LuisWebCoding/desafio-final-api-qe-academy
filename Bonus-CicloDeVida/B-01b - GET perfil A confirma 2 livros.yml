@@ -1,0 +1,27 @@
+info:
+  name: B-01b - GET perfil A confirma 2 livros
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId_A}}"
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const isbns = res.getBody().books.map(b => b.isbn);
+        test("Status 200", () => expect(res.getStatus()).to.equal(200));
+        test("A tem exatamente os 2 livros", () =>
+          expect(isbns).to.have.members(["9781449325862", "9781449331818"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

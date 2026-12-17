@@ -1,0 +1,33 @@
+info:
+  name: 006a - POST adicionar livro à coleção
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/BookStore/v1/Books"
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{userId}}",
+        "collectionOfIsbns": [
+          { "isbn": "9781449325862" }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status 201", () => expect(res.getStatus()).to.equal(201));
+        test("Resposta contém o ISBN 9781449325862", () =>
+          expect(res.getBody().books.map(b => b.isbn)).to.include("9781449325862"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

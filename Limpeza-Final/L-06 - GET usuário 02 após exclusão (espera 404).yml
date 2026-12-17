@@ -1,0 +1,31 @@
+info:
+  name: L-06 - GET usuário 02 após exclusão (espera 404)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{base_url}}/Account/v1/User/{{userId}}"
+  auth:
+    type: bearer
+    token: "{{token_02}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // Teardown: zera as variáveis de execução para o ambiente ficar limpo ao final
+        ["userName_01", "userName_02", "userName_A", "userName_B",
+         "userId", "userId_01", "userId_A", "userId_B",
+         "token", "token_A", "token_B"].forEach(v => bru.setEnvVar(v, ""));
+    - type: tests
+      code: |-
+        test(`Usuário 02 não existe mais (404) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(404));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

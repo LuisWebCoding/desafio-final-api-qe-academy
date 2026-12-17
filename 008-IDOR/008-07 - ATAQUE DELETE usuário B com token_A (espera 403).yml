@@ -1,0 +1,28 @@
+info:
+  name: 008-07 - ATAQUE DELETE usuário B com token_A (espera 403)
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{base_url}}/Account/v1/User/{{userId_B}}"
+  auth:
+    type: bearer
+    token: "{{token_A}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const body = res.getBody() || {};
+        test(`Exclusão de outro titular bloqueada (403) - recebido ${res.getStatus()}`, () =>
+          expect(res.getStatus()).to.equal(403));
+        test(`code: ${body.code} | message: ${body.message}`, () =>
+          expect(body).to.have.property("message"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
